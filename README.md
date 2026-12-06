@@ -27,8 +27,8 @@ Diabetes is one of the most prevalent chronic health conditions globally. Early 
 
 - **Class Imbalance Optimization**: Solved severe class imbalance (86% vs 14%) using class weighting over SMOTE to maximize clinical recall.
 - **Experimentation**: 10 distinct experiments logged via Weights & Biases (W&B).
-- **Optimal Model**: Dropout + Class Weighted MLP with an adjusted decision threshold of `0.35`.
-- **ROC AUC**: Achieved an **AUC of 0.811** and boosted Recall from `0.12` to `0.786`.
+- **Selected Model**: Dropout + class-weighted MLP with an adjusted decision threshold of `0.35` in the recorded experiment.
+- **Recorded ROC AUC**: `0.811` and recall `0.786` at that threshold in the original experiment. These are dataset- and split-specific results, not a clinical performance guarantee.
 - **Explainability**: SHAP (SHapley Additive exPlanations) values identified General Health, BMI, Age, High BP, and High Cholesterol as key risk factors.
 - **Eco-Tracking**: Model training tracked an energy footprint of only `0.000142 kg CO2`.
 
@@ -38,8 +38,8 @@ Diabetes is one of the most prevalent chronic health conditions globally. Early 
 
 ```bash
 # Clone repository
-git clone https://github.com/Huzaifa1102/Diabetes-Health-Predictor.git
-cd Diabetes-Health-Predictor
+git clone https://github.com/Huzaifa1102/diabetes-health-predictor.git
+cd diabetes-health-predictor
 
 # Install dependencies
 pip install -r requirements.txt
@@ -47,3 +47,5 @@ pip install -r requirements.txt
 # Run main model training pipeline
 python main.py
 ```
+
+The final evaluation script reports ROC-AUC, average precision (PR-AUC), balanced accuracy, and a classification report at the configured decision threshold. The threshold changes the precision/recall tradeoff; select it using validation data and reserve the test split for final reporting. This educational model is not a diagnostic tool and must not be used for medical decisions.

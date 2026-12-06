@@ -4,7 +4,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import tensorflow as tf
-from sklearn.metrics import classification_report, roc_auc_score, roc_curve
+from sklearn.metrics import (
+    average_precision_score,
+    balanced_accuracy_score,
+    classification_report,
+    roc_auc_score,
+    roc_curve,
+)
 
 from src import preprocessing
 from src.config import *
@@ -25,17 +31,21 @@ def evaluate(X_test_scaled: np.ndarray,
             # loading the model takes some time because tensorflow has to reconstruct the layers and the weights.
             current_model = tf.keras.models.load_model(m_name)
             # we use verbose zero here so the screen doesnt get flooded with progress bars while it predicts.
-            y_probs = current_model.predict(X_test_scaled, verbose=0)
+            y_probs = current_model.predict(X_test_scaled, verbose=0).ravel()
 
             # auc stands for area under the curve. a score of 0.5 means 50/50 and 1.0 means it is perfect.
             auc_score = roc_auc_score(y_test, y_probs)
+            pr_auc = average_precision_score(y_test, y_probs)
             fpr, tpr, _ = roc_curve(y_test, y_probs)
             plt.plot(fpr, tpr, label=f"{m_name} (auc = {auc_score:.4f})")
             print(f"\narchitecture variant: {m_name}")
             print(f"final test roc-auc: {auc_score:.4f}")
+            print(f"final test average precision (PR-AUC): {pr_auc:.4f}")
 
-            # cr stands for classification report. we still want to see the precision and recall numbers. we are using a standard threshold of point five to turn the probabilities into hard zero or one categories.
-            y_pred = (y_probs > threshold).astype(int)
+            # The caller-selected threshold controls the precision/recall tradeoff.
+            y_pred = (y_probs >= threshold).astype(int)
+            print(f"decision threshold: {threshold:.3f}")
+            print(f"balanced accuracy: {balanced_accuracy_score(y_test, y_pred):.4f}")
             print(
                 classification_report(
                     y_test, y_pred, target_names=["no diabetes", "diabetes"]
